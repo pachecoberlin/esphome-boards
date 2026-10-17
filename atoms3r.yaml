@@ -1,0 +1,19 @@
+substitutions:
+  name: atoms3r
+  friendly_name: atoms3r
+
+packages:
+  esphome.bluetooth-proxy: "github://esphome/bluetooth-proxies/m5stack/m5stack-atom-s3.yaml@main"
+
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: "cWIGUF/sZGSIKyWH6zo9zNxOqsgfbc28+Hb9TCHSnRA="
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
