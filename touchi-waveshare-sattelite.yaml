@@ -40,3 +40,7 @@ audio_dac:
   - platform: es8311
     id: audio_dac_es8311_1
     i2c_id: i2c_1
+
+audio_adc:
+  - platform: es7210
+    id: audio_adc_es7210_1
