@@ -10,8 +10,9 @@ esp32:
   framework:
     type: esp-idf
 
+  flash_size: 16MB
 logger:
-
+  level: DEBUG
 api:
   encryption:
     key: "G9ay++/PaGnYMPQj3qaiHCXZeT9LsSR7UoJRKot1/jM="
