@@ -44,3 +44,12 @@ audio_dac:
 audio_adc:
   - platform: es7210
     id: audio_adc_es7210_1
+
+motion:
+  - platform: qmi8658
+    id: motion_qmi8658_1
+
+sensor:
+  - platform: qmi8658
+    name: QMI8658 Accelerometer/Gyroscope Sensor
+    id: sensor_qmi8658_1
