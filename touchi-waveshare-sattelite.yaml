@@ -90,14 +90,6 @@ display:
         TextAlign::CENTER,
         "Hello World"
       );
-      
-      it.printf(
-        120, 160,
-        id(font1),
-        TextAlign::CENTER,
-        "Touch: %s",
-        id(touchscreen_cst816_1).is_touched() ? "YES" : "NO"
-      );
 
 psram:
   mode: octal
@@ -108,6 +100,9 @@ touchscreen:
     id: touchscreen_cst816_1
     interrupt_pin: GPIO48
     reset_pin: GPIO47
+    on_touch:
+      then:
+        - logger.log: "Touch erkannt"
 
 i2s_audio:
   - id: i2s_audio_1
