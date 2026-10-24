@@ -53,3 +53,28 @@ sensor:
   - platform: qmi8658
     name: QMI8658 Accelerometer/Gyroscope Sensor
     id: sensor_qmi8658_1
+
+spi:
+  - id: spi_1
+    clk_pin: GPIO38
+    miso_pin: 37
+    mosi_pin: GPIO39
+
+display:
+  - platform: st7789v
+    id: display_st7789v_1
+    spi_id: spi_1
+    model: CUSTOM
+    width: 240
+    height: 240
+    offset_height: 0
+    cs_pin: GPIO21
+    dc_pin: GPIO45
+    backlight_pin: GPIO46
+    offset_width: 0
+    psram_dma: "true"
+    reset_pin: GPIO40
+
+psram:
+  mode: octal
+  speed: 80MHZ
