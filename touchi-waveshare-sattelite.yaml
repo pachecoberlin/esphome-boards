@@ -77,3 +77,9 @@ display:
 psram:
   mode: octal
   speed: 80MHZ
+
+touchscreen:
+  - platform: cst816
+    id: touchscreen_cst816_1
+    interrupt_pin: GPIO48
+    reset_pin: GPIO47
