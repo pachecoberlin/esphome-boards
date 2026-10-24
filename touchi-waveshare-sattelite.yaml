@@ -57,7 +57,6 @@ sensor:
 spi:
   - id: spi_1
     clk_pin: GPIO38
-    miso_pin: 37
     mosi_pin: GPIO39
 
 display:
