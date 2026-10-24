@@ -164,3 +164,11 @@ switch:
     name: "Amp Enable"
     output: amp_enable
     restore_mode: ALWAYS_ON
+
+media_player:
+  - platform: speaker
+    name: "Touchi Speaker"
+    id: touchi_media_player
+    announcement_pipeline:
+      speaker: speaker_i2s_audio_1
+
