@@ -90,6 +90,14 @@ display:
         TextAlign::CENTER,
         "Hello World"
       );
+      
+      it.printf(
+        120, 160,
+        id(font1),
+        TextAlign::CENTER,
+        "Touch: %s",
+        id(touchscreen_cst816_1).is_touched() ? "YES" : "NO"
+      );
 
 psram:
   mode: octal
