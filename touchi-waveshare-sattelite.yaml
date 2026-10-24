@@ -73,6 +73,23 @@ display:
     offset_width: 0
     psram_dma: "true"
     reset_pin: GPIO40
+    lambda: |-
+      auto now = id(ha_time).now();
+
+      it.strftime(
+        120, 60,
+        id(font1),
+        TextAlign::CENTER,
+        "%H:%M:%S",
+        now
+      );
+
+      it.printf(
+        120, 140,
+        id(font1),
+        TextAlign::CENTER,
+        "Hello World"
+      );
 
 psram:
   mode: octal
@@ -105,3 +122,7 @@ speaker:
 time:
   - platform: homeassistant
     id: ha_time
+font:
+  - file: "gfonts://Roboto"
+    id: font1
+    size: 24
