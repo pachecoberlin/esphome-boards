@@ -153,3 +153,14 @@ binary_sensor:
     pin:
       number: GPIO0
       inverted: true
+      
+output:
+  - platform: gpio
+    pin: GPIO7
+    id: amp_enable
+
+switch:
+  - platform: output
+    name: "Amp Enable"
+    output: amp_enable
+    restore_mode: ALWAYS_ON
