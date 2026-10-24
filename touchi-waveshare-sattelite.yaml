@@ -32,8 +32,8 @@ captive_portal:
 
 i2c:
   - id: i2c_1
-    scl: 9
-    sda: 8
+    scl: GPIO41
+    sda: GPIO42
     scan: true
 
 audio_dac:
