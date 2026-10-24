@@ -129,3 +129,27 @@ font:
   - file: "gfonts://Roboto"
     id: font1
     size: 24
+
+binary_sensor:
+  - platform: gpio
+    id: plus_btn
+    name: "plus"
+    pin:
+      number: GPIO4
+      inverted: true
+    on_press:
+      then:
+        - logger.log: PLUS gedrueckt
+        - speaker.play:
+            id: speaker_i2s_audio_1
+            data:
+              - '0'
+              - '255'
+              - '0'
+              - '255'
+
+  - platform: gpio
+    name: "minus"
+    pin:
+      number: GPIO0
+      inverted: true
