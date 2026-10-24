@@ -19,6 +19,7 @@ api:
 
 ota:
   - platform: esphome
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid
@@ -28,3 +29,14 @@ wifi:
     password: "uUcttdRwUji8"
 
 captive_portal:
+
+i2c:
+  - id: i2c_1
+    scl: 9
+    sda: 8
+    scan: true
+
+audio_dac:
+  - platform: es8311
+    id: audio_dac_es8311_1
+    i2c_id: i2c_1
