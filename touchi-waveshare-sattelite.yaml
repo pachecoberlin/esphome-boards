@@ -1,6 +1,3 @@
-# Board: Generic ESP32-S3 Board (Generic)
-# Definition: definitions/boards/generic-esp32s3/manifest.yaml
-
 esphome:
   name: touchi-waveshare-sattelite
   friendly_name: touchi waveshare sattelite
@@ -9,32 +6,115 @@ esp32:
   variant: esp32s3
   framework:
     type: esp-idf
-
   flash_size: 16MB
+
 logger:
   level: DEBUG
+
 api:
   encryption:
     key: "G9ay++/PaGnYMPQj3qaiHCXZeT9LsSR7UoJRKot1/jM="
 
 ota:
   - platform: esphome
-    encryption:
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+
   ap:
-    ssid: touchi waveshar Fallback Hotspot
+    ssid: "touchi waveshar Fallback Hotspot"
     password: "uUcttdRwUji8"
 
 captive_portal:
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+globals:
+  # Aktuelle Seite:
+  # 0 = Dashboard
+  # 1 = Sprachassistent
+  # 2 = Walkie-Talkie
+  - id: current_page
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_start_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_start_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_current_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_current_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: speaker_muted
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+  - id: speaker_volume
+    type: float
+    restore_value: true
+    initial_value: "0.70"
+
+  # 0 = nicht verbunden
+  # 1 = bereit
+  # 2 = hört zu
+  # 3 = verarbeitet
+  # 4 = spricht
+  # 5 = Fehler
+  - id: assist_status
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  # Vorläufiger UI-/HA-Status für die Walkie-Talkie-Funktion
+  - id: walkie_recording
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: walkie_recorded
+    type: bool
+    restore_value: false
+    initial_value: "false"
 
 i2c:
   - id: i2c_1
     scl: GPIO41
     sda: GPIO42
     scan: true
+
+spi:
+  - id: spi_1
+    clk_pin: GPIO38
+    mosi_pin: GPIO39
+
+i2s_audio:
+  - id: i2s_audio_1
+    i2s_lrclk_pin: GPIO10
+    i2s_mclk_pin: GPIO8
+    i2s_bclk_pin: GPIO9
 
 audio_dac:
   - platform: es8311
@@ -44,71 +124,6 @@ audio_dac:
 audio_adc:
   - platform: es7210
     id: audio_adc_es7210_1
-
-motion:
-  - platform: qmi8658
-    id: motion_qmi8658_1
-
-sensor:
-  - platform: qmi8658
-    name: QMI8658 Accelerometer/Gyroscope Sensor
-    id: sensor_qmi8658_1
-
-spi:
-  - id: spi_1
-    clk_pin: GPIO38
-    mosi_pin: GPIO39
-
-display:
-  - platform: st7789v
-    id: display_st7789v_1
-    spi_id: spi_1
-    model: CUSTOM
-    width: 240
-    height: 240
-    offset_height: 0
-    cs_pin: GPIO21
-    dc_pin: GPIO45
-    backlight_pin: GPIO46
-    offset_width: 0
-    psram_dma: "true"
-    reset_pin: GPIO40
-    lambda: |-
-      auto now = id(ha_time).now();
-
-      it.strftime(
-        120, 60,
-        id(font1),
-        TextAlign::CENTER,
-        "%H:%M:%S",
-        now
-      );
-
-      it.printf(
-        120, 140,
-        id(font1),
-        TextAlign::CENTER,
-        "Hello World"
-      );
-
-psram:
-  mode: octal
-  speed: 80MHZ
-
-touchscreen:
-  - platform: cst816
-    id: touchscreen_cst816_1
-    interrupt_pin: GPIO48
-    reset_pin: GPIO47
-    on_touch:
-      then:
-        - logger.log: "Touch erkannt"
-
-i2s_audio:
-  - id: i2s_audio_1
-    i2s_lrclk_pin: GPIO10
-    i2s_mclk_pin: GPIO8
-    i2s_bclk_pin: GPIO9
 
 microphone:
   - platform: i2s_audio
@@ -123,38 +138,118 @@ speaker:
     i2s_dout_pin: GPIO12
     audio_dac: audio_dac_es8311_1
 
+media_player:
+  - platform: speaker
+    name: "Touchi Speaker"
+    id: touchi_media_player
+
+    announcement_pipeline:
+      speaker: speaker_i2s_audio_1
+
+voice_assistant:
+  id: touchi_voice_assistant
+
+  microphone:
+    microphone: microphone_i2s_audio_1
+    channels: 0
+    gain_factor: 4
+
+  media_player: touchi_media_player
+  use_wake_word: false
+  noise_suppression_level: 2
+  auto_gain: 15dBFS
+  volume_multiplier: 1.0
+
+  on_client_connected:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_client_disconnected:
+    - lambda: |-
+        id(assist_status) = 0;
+        id(display_st7789v_1).update();
+
+  on_listening:
+    - lambda: |-
+        id(assist_status) = 2;
+        id(display_st7789v_1).update();
+
+  on_stt_end:
+    - lambda: |-
+        id(assist_status) = 3;
+        id(display_st7789v_1).update();
+
+  on_tts_start:
+    - lambda: |-
+        id(assist_status) = 4;
+        id(display_st7789v_1).update();
+
+  on_idle:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_end:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_error:
+    - lambda: |-
+        id(assist_status) = 5;
+        id(display_st7789v_1).update();
+
+motion:
+  - platform: qmi8658
+    id: motion_qmi8658_1
+
+sensor:
+  - platform: qmi8658
+    name: "QMI8658 Accelerometer/Gyroscope Sensor"
+    id: sensor_qmi8658_1
+
+  - platform: homeassistant
+    id: outside_temperature
+    entity_id: weather.forecast_home
+    attribute: temperature
+    internal: true
+    on_value:
+      - component.update: display_st7789v_1
+
+  - platform: wifi_signal
+    id: wifi_signal_db
+    name: "Touchi WLAN Signal"
+    update_interval: 15s
+    on_value:
+      - component.update: display_st7789v_1
+
 time:
   - platform: homeassistant
     id: ha_time
+    on_time:
+      - seconds: 0
+        minutes: /1
+        then:
+          - component.update: display_st7789v_1
+
 font:
   - file: "gfonts://Roboto"
-    id: font1
-    size: 24
+    id: font_small
+    size: 16
 
-binary_sensor:
-  - platform: gpio
-    id: plus_btn
-    name: "plus"
-    pin:
-      number: GPIO4
-      inverted: true
-    on_press:
-      then:
-        - logger.log: PLUS gedrueckt
-        - speaker.play:
-            id: speaker_i2s_audio_1
-            data:
-              - '0'
-              - '255'
-              - '0'
-              - '255'
+  - file: "gfonts://Roboto"
+    id: font_medium
+    size: 22
 
-  - platform: gpio
-    name: "minus"
-    pin:
-      number: GPIO0
-      inverted: true
-      
+  - file: "gfonts://Roboto"
+    id: font_large
+    size: 42
+
+  - file: "gfonts://Roboto"
+    id: font_icon
+    size: 58
+
 output:
   - platform: gpio
     pin: GPIO7
@@ -163,13 +258,581 @@ output:
 switch:
   - platform: output
     name: "Amp Enable"
+    id: amp_enable_switch
     output: amp_enable
     restore_mode: ALWAYS_ON
 
-media_player:
-  - platform: speaker
-    name: "Touchi Speaker"
-    id: touchi_media_player
-    announcement_pipeline:
-      speaker: speaker_i2s_audio_1
+script:
+  # Mute/Unmute für Hardwaretaste
+  - id: toggle_speaker_mute
+    mode: restart
+    then:
+      - lambda: |-
+          id(speaker_muted) = !id(speaker_muted);
 
+      - if:
+          condition:
+            lambda: return id(speaker_muted);
+          then:
+            - media_player.volume_set:
+                id: touchi_media_player
+                volume: 0.0
+            - logger.log: "Lautsprecher stumm"
+          else:
+            - media_player.volume_set:
+                id: touchi_media_player
+                volume: !lambda return id(speaker_volume);
+            - logger.log: "Lautsprecher aktiv"
+
+      - component.update: display_st7789v_1
+
+  # Touch auf der Assist-Seite
+  - id: toggle_voice_assistant
+    mode: restart
+    then:
+      - if:
+          condition:
+            voice_assistant.is_running:
+          then:
+            - voice_assistant.stop
+          else:
+            - voice_assistant.start:
+                silence_detection: true
+
+  # Touch-Auswertung nach Loslassen
+  - id: handle_touch_release
+    mode: restart
+    then:
+      - lambda: |-
+          if (!id(touch_active)) {
+            return;
+          }
+
+          id(touch_active) = false;
+
+          const int delta_x =
+              id(touch_current_x) - id(touch_start_x);
+
+          const int delta_y =
+              id(touch_current_y) - id(touch_start_y);
+
+          // Horizontale Wischgeste
+          if (abs(delta_x) >= 50 &&
+              abs(delta_x) > abs(delta_y)) {
+
+            if (delta_x < 0) {
+              // Finger nach links: nächste Seite
+              id(current_page) =
+                  (id(current_page) + 1) % 3;
+            } else {
+              // Finger nach rechts: vorherige Seite
+              id(current_page) =
+                  (id(current_page) + 2) % 3;
+            }
+
+            ESP_LOGI(
+              "touch",
+              "Seitenwechsel auf Seite %d",
+              id(current_page)
+            );
+
+            id(display_st7789v_1).update();
+            return;
+          }
+
+          // Nur Berührungen im großen mittleren Bereich
+          const bool center_touch =
+              id(touch_start_x) >= 25 &&
+              id(touch_start_x) <= 215 &&
+              id(touch_start_y) >= 45 &&
+              id(touch_start_y) <= 205;
+
+          if (!center_touch) {
+            return;
+          }
+
+          if (id(current_page) == 1) {
+            id(toggle_voice_assistant).execute();
+            return;
+          }
+
+          if (id(current_page) == 2) {
+            if (!id(walkie_recording) &&
+                !id(walkie_recorded)) {
+              id(walkie_recording) = true;
+              ESP_LOGI(
+                "walkie",
+                "Aufnahme angefordert"
+              );
+            } else if (id(walkie_recording)) {
+              id(walkie_recording) = false;
+              id(walkie_recorded) = true;
+              ESP_LOGI(
+                "walkie",
+                "Aufnahme beendet"
+              );
+            } else {
+              id(walkie_recorded) = false;
+              ESP_LOGI(
+                "walkie",
+                "Hausweite Wiedergabe angefordert"
+              );
+            }
+
+            id(display_st7789v_1).update();
+          }
+
+  # Push-to-Talk der Plus-Taste:
+  # Während des Drückens hört Assist zu.
+  - id: start_push_to_talk
+    mode: restart
+    then:
+      - voice_assistant.start:
+          silence_detection: false
+
+  - id: stop_push_to_talk
+    mode: restart
+    then:
+      - voice_assistant.stop
+
+binary_sensor:
+  - platform: gpio
+    id: plus_btn
+    name: "plus"
+
+    pin:
+      number: GPIO4
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+
+    on_press:
+      - logger.log: "PLUS gedrueckt: Push-to-Talk startet"
+      - script.execute: start_push_to_talk
+
+    on_release:
+      - logger.log: "PLUS losgelassen: Push-to-Talk endet"
+      - script.execute: stop_push_to_talk
+
+  - platform: gpio
+    id: minus_btn
+    name: "minus"
+
+    pin:
+      number: GPIO0
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+
+    filters:
+      - delayed_on: 30ms
+
+    on_press:
+      - script.execute: toggle_speaker_mute
+
+touchscreen:
+  - platform: cst816
+    id: touchscreen_cst816_1
+    display: display_st7789v_1
+    interrupt_pin: GPIO48
+    reset_pin: GPIO47
+
+    transform:
+      swap_xy: false
+      mirror_x: false
+      mirror_y: false
+
+    on_touch:
+      - lambda: |-
+          id(touch_start_x) = touch.x;
+          id(touch_start_y) = touch.y;
+          id(touch_current_x) = touch.x;
+          id(touch_current_y) = touch.y;
+          id(touch_active) = true;
+
+          ESP_LOGD(
+            "touch",
+            "Start x=%d, y=%d",
+            touch.x,
+            touch.y
+          );
+
+    on_update:
+      - lambda: |-
+          for (const auto &touch : touches) {
+            if (touch.state <= 2) {
+              id(touch_current_x) = touch.x;
+              id(touch_current_y) = touch.y;
+            }
+          }
+
+    on_release:
+      - script.execute: handle_touch_release
+
+display:
+  - platform: st7789v
+    id: display_st7789v_1
+    spi_id: spi_1
+    model: CUSTOM
+    width: 240
+    height: 240
+    offset_width: 0
+    offset_height: 0
+    cs_pin: GPIO21
+    dc_pin: GPIO45
+    reset_pin: GPIO40
+    backlight_pin: GPIO46
+    psram_dma: true
+    update_interval: 1s
+
+    lambda: |-
+      const auto white = Color(255, 255, 255);
+      const auto gray = Color(110, 110, 110);
+      const auto dark_gray = Color(45, 45, 45);
+      const auto blue = Color(40, 130, 255);
+      const auto green = Color(30, 200, 100);
+      const auto yellow = Color(255, 190, 30);
+      const auto red = Color(255, 60, 60);
+      const auto cyan = Color(40, 210, 220);
+
+      it.fill(Color(0, 0, 0));
+
+      /*
+       * Seite 0: Dashboard
+       */
+      if (id(current_page) == 0) {
+        auto now = id(ha_time).now();
+
+        if (now.is_valid()) {
+          it.strftime(
+            120,
+            18,
+            id(font_large),
+            white,
+            TextAlign::TOP_CENTER,
+            "%H:%M",
+            now
+          );
+
+          it.strftime(
+            120,
+            70,
+            id(font_small),
+            gray,
+            TextAlign::TOP_CENTER,
+            "%A, %d.%m.%Y",
+            now
+          );
+        } else {
+          it.printf(
+            120,
+            30,
+            id(font_medium),
+            gray,
+            TextAlign::TOP_CENTER,
+            "Keine Uhrzeit"
+          );
+        }
+
+        if (!isnan(id(outside_temperature).state)) {
+          it.printf(
+            18,
+            115,
+            id(font_medium),
+            white,
+            TextAlign::TOP_LEFT,
+            "Aussen %.1f C",
+            id(outside_temperature).state
+          );
+        } else {
+          it.printf(
+            18,
+            115,
+            id(font_medium),
+            gray,
+            TextAlign::TOP_LEFT,
+            "Aussen --.- C"
+          );
+        }
+
+        float rssi = id(wifi_signal_db).state;
+
+        int bars = 0;
+
+        if (!isnan(rssi)) {
+          if (rssi >= -55) {
+            bars = 4;
+          } else if (rssi >= -65) {
+            bars = 3;
+          } else if (rssi >= -75) {
+            bars = 2;
+          } else if (rssi >= -85) {
+            bars = 1;
+          }
+        }
+
+        it.printf(
+          18,
+          153,
+          id(font_small),
+          gray,
+          TextAlign::TOP_LEFT,
+          "WLAN"
+        );
+
+        for (int i = 0; i < 4; i++) {
+          const int bar_height = 5 + i * 5;
+          const int x = 75 + i * 13;
+          const int y = 172 - bar_height;
+
+          if (i < bars) {
+            it.filled_rectangle(
+              x,
+              y,
+              8,
+              bar_height,
+              green
+            );
+          } else {
+            it.rectangle(
+              x,
+              y,
+              8,
+              bar_height,
+              dark_gray
+            );
+          }
+        }
+
+        if (id(speaker_muted)) {
+          it.printf(
+            18,
+            190,
+            id(font_medium),
+            red,
+            TextAlign::TOP_LEFT,
+            "Lautsprecher: AUS"
+          );
+        } else {
+          it.printf(
+            18,
+            190,
+            id(font_medium),
+            green,
+            TextAlign::TOP_LEFT,
+            "Lautstaerke: %.0f%%",
+            id(speaker_volume) * 100.0f
+          );
+        }
+      }
+
+      /*
+       * Seite 1: Sprachassistent
+       */
+      if (id(current_page) == 1) {
+        Color status_color = gray;
+        const char *status_text = "Nicht verbunden";
+
+        switch (id(assist_status)) {
+          case 1:
+            status_color = blue;
+            status_text = "Bereit";
+            break;
+
+          case 2:
+            status_color = green;
+            status_text = "Hoert zu";
+            break;
+
+          case 3:
+            status_color = yellow;
+            status_text = "Verarbeitet";
+            break;
+
+          case 4:
+            status_color = red;
+            status_text = "Spricht";
+            break;
+
+          case 5:
+            status_color = red;
+            status_text = "Fehler";
+            break;
+
+          default:
+            break;
+        }
+
+        it.printf(
+          120,
+          18,
+          id(font_medium),
+          white,
+          TextAlign::TOP_CENTER,
+          "Sprachassistent"
+        );
+
+        it.circle(120, 105, 52, status_color);
+        it.circle(120, 105, 51, status_color);
+
+        // Vereinfachtes Mikrofonsymbol
+        it.rounded_rectangle(
+          108,
+          65,
+          24,
+          64,
+          12,
+          status_color
+        );
+
+        it.line(98, 105, 98, 112, status_color);
+        it.line(142, 105, 142, 112, status_color);
+        it.arc(
+          120,
+          110,
+          22,
+          0,
+          180,
+          status_color
+        );
+
+        it.line(120, 132, 120, 145, status_color);
+        it.line(108, 145, 132, 145, status_color);
+
+        it.printf(
+          120,
+          167,
+          id(font_medium),
+          status_color,
+          TextAlign::TOP_CENTER,
+          "%s",
+          status_text
+        );
+
+        it.printf(
+          120,
+          198,
+          id(font_small),
+          gray,
+          TextAlign::TOP_CENTER,
+          "Zum Starten antippen"
+        );
+      }
+
+      /*
+       * Seite 2: Walkie-Talkie
+       */
+      if (id(current_page) == 2) {
+        const char *headline = "Walkie-Talkie";
+        const char *action_text = "Aufnahme starten";
+        const char *hint_text = "Erster Touch";
+        Color action_color = blue;
+
+        if (id(walkie_recording)) {
+          action_text = "Aufnahme laeuft";
+          hint_text = "Touch beendet Aufnahme";
+          action_color = red;
+        } else if (id(walkie_recorded)) {
+          action_text = "Im Haus abspielen";
+          hint_text = "Naechster Touch spielt ab";
+          action_color = green;
+        }
+
+        it.printf(
+          120,
+          18,
+          id(font_medium),
+          white,
+          TextAlign::TOP_CENTER,
+          "%s",
+          headline
+        );
+
+        it.filled_circle(
+          120,
+          106,
+          53,
+          action_color
+        );
+
+        if (id(walkie_recording)) {
+          it.filled_rectangle(
+            102,
+            88,
+            36,
+            36,
+            white
+          );
+        } else if (id(walkie_recorded)) {
+          it.filled_triangle(
+            106,
+            82,
+            106,
+            130,
+            145,
+            106,
+            white
+          );
+        } else {
+          it.filled_circle(
+            120,
+            106,
+            21,
+            white
+          );
+        }
+
+        it.printf(
+          120,
+          169,
+          id(font_medium),
+          action_color,
+          TextAlign::TOP_CENTER,
+          "%s",
+          action_text
+        );
+
+        it.printf(
+          120,
+          201,
+          id(font_small),
+          gray,
+          TextAlign::TOP_CENTER,
+          "%s",
+          hint_text
+        );
+      }
+
+      /*
+       * Seitenpunkte
+       */
+      const int dot_y = 231;
+      const int dot_start_x = 102;
+      const int dot_distance = 18;
+
+      for (int page = 0; page < 3; page++) {
+        const int dot_x =
+            dot_start_x + page * dot_distance;
+
+        if (page == id(current_page)) {
+          it.filled_circle(
+            dot_x,
+            dot_y,
+            5,
+            cyan
+          );
+        } else {
+          it.circle(
+            dot_x,
+            dot_y,
+            4,
+            gray
+          );
+        }
+      }
