@@ -121,6 +121,7 @@ speaker:
     id: speaker_i2s_audio_1
     dac_type: external
     i2s_dout_pin: GPIO11
+    audio_dac: audio_dac_es8311_1
 
 time:
   - platform: homeassistant
