@@ -114,13 +114,13 @@ microphone:
   - platform: i2s_audio
     id: microphone_i2s_audio_1
     adc_type: external
-    i2s_din_pin: GPIO12
+    i2s_din_pin: GPIO11
 
 speaker:
   - platform: i2s_audio
     id: speaker_i2s_audio_1
     dac_type: external
-    i2s_dout_pin: GPIO11
+    i2s_dout_pin: GPIO12
     audio_dac: audio_dac_es8311_1
 
 time:
