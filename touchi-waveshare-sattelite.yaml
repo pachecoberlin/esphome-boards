@@ -206,7 +206,7 @@ motion:
 
 sensor:
   - platform: qmi8658
-    name: "QMI8658 Accelerometer/Gyroscope Sensor"
+    name: "QMI8658 Accelerometer Gyroscope"
     id: sensor_qmi8658_1
 
   - platform: homeassistant
@@ -307,12 +307,10 @@ script:
           if (!id(touch_active)) {
             return;
           }
-
           id(touch_active) = false;
-
+          const int page_count = 4;
           const int delta_x =
               id(touch_current_x) - id(touch_start_x);
-
           const int delta_y =
               id(touch_current_y) - id(touch_start_y);
 
@@ -323,11 +321,11 @@ script:
             if (delta_x < 0) {
               // Finger nach links: nächste Seite
               id(current_page) =
-                  (id(current_page) + 1) % 3;
+                  (id(current_page) + 1) % page_count;
             } else {
               // Finger nach rechts: vorherige Seite
               id(current_page) =
-                  (id(current_page) + 2) % 3;
+                  (id(current_page) + page_count-1) % page_count;
             }
 
             ESP_LOGI(
@@ -682,28 +680,42 @@ display:
         it.circle(120, 105, 51, status_color);
 
         // Vereinfachtes Mikrofonsymbol
-        it.rounded_rectangle(
+        it.filled_rectangle(
           108,
-          65,
+          76,
           24,
-          64,
+          42,
+          status_color
+        );
+
+        it.filled_circle(
+          120,
+          76,
           12,
           status_color
         );
 
-        it.line(98, 105, 98, 112, status_color);
-        it.line(142, 105, 142, 112, status_color);
-        it.arc(
+        it.filled_circle(
           120,
-          110,
-          22,
-          0,
-          180,
+          118,
+          12,
           status_color
         );
 
-        it.line(120, 132, 120, 145, status_color);
-        it.line(108, 145, 132, 145, status_color);
+        it.line(96, 106, 96, 118, status_color);
+        it.line(144, 106, 144, 118, status_color);
+
+        it.line(96, 118, 102, 128, status_color);
+        it.line(144, 118, 138, 128, status_color);
+
+        it.line(102, 128, 112, 134, status_color);
+        it.line(138, 128, 128, 134, status_color);
+
+        it.line(112, 134, 128, 134, status_color);
+
+        it.line(120, 134, 120, 147, status_color);
+        it.line(108, 147, 132, 147, status_color);
+
 
         it.printf(
           120,
