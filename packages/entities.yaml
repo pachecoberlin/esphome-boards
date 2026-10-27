@@ -1,0 +1,24 @@
+sensor:
+  - platform: homeassistant
+    id: outside_temperature
+    entity_id: weather.forecast_home
+    attribute: temperature
+    internal: true
+    on_value:
+      - component.update: display_st7789v_1
+
+  - platform: wifi_signal
+    id: wifi_signal_db
+    name: "Touchi WLAN Signal"
+    update_interval: 15s
+    on_value:
+      - component.update: display_st7789v_1
+
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time:
+      - seconds: 0
+        minutes: /1
+        then:
+          - component.update: display_st7789v_1

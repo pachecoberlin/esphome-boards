@@ -1,0 +1,32 @@
+esphome:
+  name: touchi-waveshare-sattelite
+  friendly_name: touchi
+
+packages:
+  input: !include packages/input.yaml
+  connectivity: !include packages/connectivity.yaml
+  platform: !include packages/platform.yaml
+  state: !include packages/state.yaml
+  audio: !include packages/audio.yaml
+  automation: !include packages/automation.yaml
+  assist: !include packages/assist.yaml
+  ressources: !include packages/ressources.yaml
+  entities: !include packages/entities.yaml
+  
+display:
+  - platform: st7789v
+    id: display_st7789v_1
+    spi_id: spi_1
+    model: CUSTOM
+    width: 240
+    height: 240
+    offset_width: 0
+    offset_height: 0
+    cs_pin: GPIO21
+    dc_pin: GPIO45
+    reset_pin: GPIO40
+    backlight_pin: GPIO46
+    psram_dma: true
+    update_interval: 1s
+
+    lambda: !include display/main_display.h

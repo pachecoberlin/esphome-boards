@@ -1,0 +1,67 @@
+globals:
+  # Aktuelle Seite:
+  # 0 = Dashboard
+  # 1 = Sprachassistent
+  # 2 = Walkie-Talkie
+  # 3 = mike wave
+  - id: current_page
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_start_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_start_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_current_x
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_current_y
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  - id: touch_active
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: speaker_muted
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+  - id: speaker_volume
+    type: float
+    restore_value: true
+    initial_value: "0.70"
+
+  # 0 = nicht verbunden
+  # 1 = bereit
+  # 2 = hört zu
+  # 3 = verarbeitet
+  # 4 = spricht
+  # 5 = Fehler
+  - id: assist_status
+    type: int
+    restore_value: false
+    initial_value: "0"
+
+  # Vorläufiger UI-/HA-Status für die Walkie-Talkie-Funktion
+  - id: walkie_recording
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+  - id: walkie_recorded
+    type: bool
+    restore_value: false
+    initial_value: "false"

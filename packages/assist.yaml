@@ -1,0 +1,53 @@
+voice_assistant:
+  id: touchi_voice_assistant
+
+  microphone:
+    microphone: microphone_i2s_audio_1
+    channels: 0
+    gain_factor: 4
+
+  media_player: touchi_media_player
+  use_wake_word: false
+  noise_suppression_level: 2
+  auto_gain: 15dBFS
+  volume_multiplier: 1.0
+
+  on_client_connected:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_client_disconnected:
+    - lambda: |-
+        id(assist_status) = 0;
+        id(display_st7789v_1).update();
+
+  on_listening:
+    - lambda: |-
+        id(assist_status) = 2;
+        id(display_st7789v_1).update();
+
+  on_stt_end:
+    - lambda: |-
+        id(assist_status) = 3;
+        id(display_st7789v_1).update();
+
+  on_tts_start:
+    - lambda: |-
+        id(assist_status) = 4;
+        id(display_st7789v_1).update();
+
+  on_idle:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_end:
+    - lambda: |-
+        id(assist_status) = 1;
+        id(display_st7789v_1).update();
+
+  on_error:
+    - lambda: |-
+        id(assist_status) = 5;
+        id(display_st7789v_1).update();

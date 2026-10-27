@@ -1,0 +1,17 @@
+api:
+  encryption:
+    key: "G9ay++/PaGnYMPQj3qaiHCXZeT9LsSR7UoJRKot1/jM="
+
+ota:
+  - platform: esphome
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  ap:
+    ssid: "touchi waveshar Fallback Hotspot"
+    password: "uUcttdRwUji8"
+
+captive_portal:

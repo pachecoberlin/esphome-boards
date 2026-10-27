@@ -1,0 +1,88 @@
+motion:
+  - platform: qmi8658
+    id: motion_qmi8658_1
+
+sensor:
+  - platform: qmi8658
+    name: "QMI8658 Accelerometer Gyroscope"
+    id: sensor_qmi8658_1 
+
+binary_sensor:
+  - platform: gpio
+    id: plus_btn
+    name: "plus"
+
+    pin:
+      number: GPIO4
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+
+    on_press:
+      - logger.log: "PLUS gedrueckt: Push-to-Talk startet"
+      - script.execute: start_push_to_talk
+
+    on_release:
+      - logger.log: "PLUS losgelassen: Push-to-Talk endet"
+      - script.execute: stop_push_to_talk
+
+  - platform: gpio
+    id: minus_btn
+    name: "minus"
+
+    pin:
+      number: GPIO0
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+
+    filters:
+      - delayed_on: 30ms
+
+    on_press:
+      - script.execute: toggle_speaker_mute
+
+touchscreen:
+  - platform: cst816
+    id: touchscreen_cst816_1
+    display: display_st7789v_1
+    interrupt_pin: GPIO48
+    reset_pin: GPIO47
+
+    transform:
+      swap_xy: false
+      mirror_x: false
+      mirror_y: false
+
+    on_touch:
+      - lambda: |-
+          id(touch_start_x) = touch.x;
+          id(touch_start_y) = touch.y;
+          id(touch_current_x) = touch.x;
+          id(touch_current_y) = touch.y;
+          id(touch_active) = true;
+
+          ESP_LOGD(
+            "touch",
+            "Start x=%d, y=%d",
+            touch.x,
+            touch.y
+          );
+
+    on_update:
+      - lambda: |-
+          for (const auto &touch : touches) {
+            if (touch.state <= 2) {
+              id(touch_current_x) = touch.x;
+              id(touch_current_y) = touch.y;
+            }
+          }
+
+    on_release:
+      - script.execute: handle_touch_release

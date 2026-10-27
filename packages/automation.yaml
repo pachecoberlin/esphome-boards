@@ -1,0 +1,130 @@
+script:
+  # Mute/Unmute für Hardwaretaste
+  - id: toggle_speaker_mute
+    mode: restart
+    then:
+      - lambda: |-
+          id(speaker_muted) = !id(speaker_muted);
+
+      - if:
+          condition:
+            lambda: return id(speaker_muted);
+          then:
+            - media_player.volume_set:
+                id: touchi_media_player
+                volume: 0.0
+            - logger.log: "Lautsprecher stumm"
+          else:
+            - media_player.volume_set:
+                id: touchi_media_player
+                volume: !lambda return id(speaker_volume);
+            - logger.log: "Lautsprecher aktiv"
+
+      - component.update: display_st7789v_1
+
+  # Touch auf der Assist-Seite
+  - id: toggle_voice_assistant
+    mode: restart
+    then:
+      - if:
+          condition:
+            voice_assistant.is_running:
+          then:
+            - voice_assistant.stop
+          else:
+            - voice_assistant.start:
+                silence_detection: true
+
+  # Touch-Auswertung nach Loslassen
+  - id: handle_touch_release
+    mode: restart
+    then:
+      - lambda: |-
+          if (!id(touch_active)) {
+            return;
+          }
+          id(touch_active) = false;
+          const int page_count = 4;
+          const int delta_x =
+              id(touch_current_x) - id(touch_start_x);
+          const int delta_y =
+              id(touch_current_y) - id(touch_start_y);
+
+          // Horizontale Wischgeste
+          if (abs(delta_x) >= 50 &&
+              abs(delta_x) > abs(delta_y)) {
+
+            if (delta_x < 0) {
+              // Finger nach links: nächste Seite
+              id(current_page) =
+                  (id(current_page) + 1) % page_count;
+            } else {
+              // Finger nach rechts: vorherige Seite
+              id(current_page) =
+                  (id(current_page) + page_count-1) % page_count;
+            }
+
+            ESP_LOGI(
+              "touch",
+              "Seitenwechsel auf Seite %d",
+              id(current_page)
+            );
+
+            id(display_st7789v_1).update();
+            return;
+          }
+
+          // Nur Berührungen im großen mittleren Bereich
+          const bool center_touch =
+              id(touch_start_x) >= 25 &&
+              id(touch_start_x) <= 215 &&
+              id(touch_start_y) >= 45 &&
+              id(touch_start_y) <= 205;
+
+          if (!center_touch) {
+            return;
+          }
+
+          if (id(current_page) == 1) {
+            id(toggle_voice_assistant).execute();
+            return;
+          }
+
+          if (id(current_page) == 2) {
+            if (!id(walkie_recording) &&
+                !id(walkie_recorded)) {
+              id(walkie_recording) = true;
+              ESP_LOGI(
+                "walkie",
+                "Aufnahme angefordert"
+              );
+            } else if (id(walkie_recording)) {
+              id(walkie_recording) = false;
+              id(walkie_recorded) = true;
+              ESP_LOGI(
+                "walkie",
+                "Aufnahme beendet"
+              );
+            } else {
+              id(walkie_recorded) = false;
+              ESP_LOGI(
+                "walkie",
+                "Hausweite Wiedergabe angefordert"
+              );
+            }
+
+            id(display_st7789v_1).update();
+          }
+
+  # Push-to-Talk der Plus-Taste:
+  # Während des Drückens hört Assist zu.
+  - id: start_push_to_talk
+    mode: restart
+    then:
+      - voice_assistant.start:
+          silence_detection: false
+
+  - id: stop_push_to_talk
+    mode: restart
+    then:
+      - voice_assistant.stop
