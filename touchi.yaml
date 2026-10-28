@@ -1,11 +1,15 @@
 esphome:
   name: touchi-waveshare-sattelite
   friendly_name: touchi
+  
+  includes:
+    - display/common.h
+    - display/page_dashboard.h
 
 packages:
+  platform: !include packages/platform.yaml
   input: !include packages/input.yaml
   connectivity: !include packages/connectivity.yaml
-  platform: !include packages/platform.yaml
   state: !include packages/state.yaml
   audio: !include packages/audio.yaml
   automation: !include packages/automation.yaml
