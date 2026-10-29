@@ -1,5 +1,9 @@
 font:
   - file: "gfonts://Roboto"
+    id: font_min
+    size: 8
+
+  - file: "gfonts://Roboto"
     id: font_small
     size: 16
 

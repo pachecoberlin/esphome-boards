@@ -44,7 +44,6 @@ script:
             return;
           }
           id(touch_active) = false;
-          const int page_count = 4;
           const int delta_x =
               id(touch_current_x) - id(touch_start_x);
           const int delta_y =
@@ -57,11 +56,11 @@ script:
             if (delta_x < 0) {
               // Finger nach links: nächste Seite
               id(current_page) =
-                  (id(current_page) + 1) % page_count;
+                  (id(current_page) + 1) % id(page_count);
             } else {
               // Finger nach rechts: vorherige Seite
               id(current_page) =
-                  (id(current_page) + page_count-1) % page_count;
+                  (id(current_page) + id(page_count)-1) % id(page_count);
             }
 
             ESP_LOGI(

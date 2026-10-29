@@ -5,6 +5,9 @@ esphome:
   includes:
     - display/common.h
     - display/page_dashboard.h
+    - display/page_assistent.h
+    - display/page_walkietalkie.h
+#    - display/page_micwave.h
 
 packages:
   platform: !include packages/platform.yaml

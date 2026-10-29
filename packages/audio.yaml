@@ -12,6 +12,7 @@ audio_dac:
 audio_adc:
   - platform: es7210
     id: audio_adc_es7210_1
+    i2c_id: i2c_1
 
 microphone:
   - platform: i2s_audio

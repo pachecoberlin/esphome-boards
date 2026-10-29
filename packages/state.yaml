@@ -4,6 +4,11 @@ globals:
   # 1 = Sprachassistent
   # 2 = Walkie-Talkie
   # 3 = mike wave
+  - id: page_count
+    type: int
+    restore_value: false
+    initial_value: "4"
+
   - id: current_page
     type: int
     restore_value: false
