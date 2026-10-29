@@ -12,7 +12,7 @@
         draw_walkietalkie(it);
       }
       if (id(current_page) == 3) {
-       // draw_micwave(it);
+        draw_micwave(it);
       }
       draw_footer(it);
   

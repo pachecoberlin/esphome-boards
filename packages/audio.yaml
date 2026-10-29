@@ -17,8 +17,16 @@ audio_adc:
 microphone:
   - platform: i2s_audio
     id: microphone_i2s_audio_1
+    i2s_audio_id: i2s_audio_1
     adc_type: external
     i2s_din_pin: GPIO11
+    sample_rate: 16000
+    bits_per_sample: 32bit
+    channel: right
+
+    on_data:
+      - lambda: |-
+          mic_wave_buffer.add_audio_data(x);
 
 speaker:
   - platform: i2s_audio
@@ -46,3 +54,25 @@ media_player:
 
     announcement_pipeline:
       speaker: speaker_i2s_audio_1
+
+sensor:
+  - platform: sound_level
+    microphone:
+      microphone: microphone_i2s_audio_1
+      bits_per_sample: 16
+      channels:
+        - 0
+    passive: true
+    measurement_duration: 100ms
+
+    rms:
+      id: microphone_rms
+      name: "Microphone RMS"
+      internal: true
+      accuracy_decimals: 1
+
+    peak:
+      id: microphone_peak
+      name: "Microphone Peak"
+      internal: true
+      accuracy_decimals: 1

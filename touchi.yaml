@@ -7,7 +7,8 @@ esphome:
     - display/page_dashboard.h
     - display/page_assistent.h
     - display/page_walkietalkie.h
-#    - display/page_micwave.h
+    - display/page_micwave.h
+    - display/mic_wave_buffer.h
 
 packages:
   platform: !include packages/platform.yaml
