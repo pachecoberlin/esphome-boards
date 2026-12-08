@@ -1,0 +1,70 @@
+globals:
+  - id: ptt_active
+    type: bool
+    restore_value: no
+    initial_value: "false"
+
+binary_sensor:
+  - id: !extend boot_button
+    name: Button
+
+    pin:
+      number: GPIO41
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+
+    # Entfernt die aus primary_button.yaml geerbte komplette
+    # Assist-, Call-Toggle-, Kontakt- und Mute-Tastenlogik.
+    on_multi_click: !remove
+
+    on_press:
+      then:
+        # Für jeden neuen Tastendruck definierten Ausgangszustand herstellen.
+        - globals.set:
+            id: ptt_active
+            value: "false"
+
+        # Ab 500 ms gilt der Tastendruck als Gedrückthalten.
+        - delay: 500ms
+
+        # Nur weitermachen, wenn die Taste nach 500 ms noch gedrückt ist.
+        - if:
+            condition:
+              binary_sensor.is_on: boot_button
+            then:
+              - logger.log: "Kitchen Voice: long press detected"
+
+              # Vor dem HA-Aufruf setzen, damit on_release zuverlässig
+              # zwischen kurzem und langem Tastendruck unterscheiden kann.
+              - globals.set:
+                  id: ptt_active
+                  value: "true"
+
+              - homeassistant.service:
+                  service: script.cg_casa_starten
+
+    on_release:
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return id(ptt_active);
+            then:
+              # Loslassen nach einem langen Tastendruck.
+              - logger.log: "Kitchen Voice: PTT released"
+
+              - globals.set:
+                  id: ptt_active
+                  value: "false"
+
+              - homeassistant.service:
+                  service: script.cg_casa_beenden
+
+            else:
+              # Loslassen vor Ablauf der 500 ms: Einfachklick.
+              - logger.log: "Kitchen Voice: single click detected"
+
+              - homeassistant.service:
+                  service: script.cg_casa_umschalten

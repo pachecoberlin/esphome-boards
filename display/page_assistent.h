@@ -100,8 +100,9 @@ Color status_color = gray;
           120,
           198,
           &id(font_small),
-          gray,
+          white,
           TextAlign::TOP_CENTER,
-          "Zum Starten antippen"
-        );
+		  "%s",
+		  id(last_stt).c_str()
+		);
 		}

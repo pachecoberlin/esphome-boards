@@ -79,6 +79,6 @@ const char *headline = "Walkie-Talkie";
           gray,
           TextAlign::TOP_CENTER,
           "%s",
-          hint_text
+		  id(last_stt).c_str()
         );
 		}

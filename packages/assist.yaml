@@ -30,7 +30,9 @@ voice_assistant:
   on_stt_end:
     - lambda: |-
         id(assist_status) = 3;
+        id(last_stt) = x;
         id(display_st7789v_1).update();
+        ESP_LOGI("stt", "Erkannt: %s", x.c_str());
 
   on_tts_start:
     - lambda: |-

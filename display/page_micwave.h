@@ -8,6 +8,7 @@ void draw_micwave(T& it)
     constexpr int GRAPH_LEFT = 10;
     constexpr int GRAPH_TOP = 65;
     constexpr int GRAPH_BOTTOM = 185;
+	constexpr int DISPLAY_GAIN = 8;
 
     constexpr int GRAPH_HEIGHT =
         GRAPH_BOTTOM - GRAPH_TOP;
@@ -55,7 +56,8 @@ void draw_micwave(T& it)
             CENTER_Y -
             static_cast<int>(
                 static_cast<int32_t>(sample.minimum) *
-                HALF_HEIGHT / 32768
+                HALF_HEIGHT / 32768 *
+				DISPLAY_GAIN
             );
 
         if (y_min < GRAPH_TOP)

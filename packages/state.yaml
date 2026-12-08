@@ -14,6 +14,11 @@ globals:
     restore_value: false
     initial_value: "0"
 
+  - id: last_stt
+    type: std::string
+    restore_value: no
+    initial_value: ""
+
   - id: touch_start_x
     type: int
     restore_value: false
