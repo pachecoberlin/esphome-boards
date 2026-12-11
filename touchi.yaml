@@ -1,26 +1,182 @@
-esphome:
+substitutions:
   name: touchi-waveshare-sattelite
-  friendly_name: touchi
-  
+  friendly_name: Touchi
+
+  # Coordinated stable component sources.
+  ext_components_source: "github://n-IA-hane/esphome-intercom@v2026.11.0"
+  audio_stack_components_source: "github://n-IA-hane/esphome-audio-stack@v2026.11.0"
+  voip_stack_components_source: "github://n-IA-hane/esphome-voip-stack@v2026.11.0"
+  runtime_controller_components_source: "github://n-IA-hane/esphome-runtime-controller@v2026.11.0"
+  assets_base: "https://github.com/n-IA-hane/esphome-intercom/raw/v2026.11.0/"
+
+  # Touchi has no WS2812 status ring. Call state is displayed on the LCD.
+  firmware_features: [voice, wake_word, voip, music, sendspin, timers, diagnostics]
+  runtime_controller_led_preset: none
+  voip_transport: udp
+  mic_id: mic_main
+  afe_aec_restore_mode: RESTORE_DEFAULT_ON
+
+  # Touchi codec-control bus.
+  codec_i2c_sda_pin: GPIO42
+  codec_i2c_scl_pin: GPIO41
+
+  # Touchi shared ES7210/ES8311 audio bus.
+  i2s_mclk_pin: GPIO8
+  i2s_bclk_pin: GPIO9
+  i2s_lrclk_pin: GPIO10
+  i2s_din_pin: GPIO11
+  i2s_dout_pin: GPIO12
+
+  # The upstream package expects a primary button. Touchi BOOT/MINUS is GPIO0.
+  boot_button_pin: GPIO0
+  primary_button_pin: GPIO0
+
+packages:
+  # Complete, coordinated FULL application: AFE, VA, MWW, VoIP, directory,
+  # MWI, mixer/media, Sendspin, timers, runtime controller and diagnostics.
+  device: github://n-IA-hane/esphome-intercom/packages/devices/waveshare-s3-full-afe.yaml@v2026.11.0
+
+  connectivity: !include packages/connectivity-touchi-voip.yaml
+  touchi_state: !include packages/state.yaml
+  touchi_resources: !include packages/ressources.yaml
+  touchi_entities: !include packages/entities-touchi-voip.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.10.0
+  project:
+    name: pachecoberlin.touchi-voip
+    version: "2026.11.0-clean-1"
   includes:
     - display/common.h
     - display/page_dashboard.h
     - display/page_assistent.h
     - display/page_walkietalkie.h
-    - display/page_micwave.h
-    - display/mic_wave_buffer.h
+  on_boot:
+    - priority: 800
+      then:
+        - switch.turn_on: touchi_amp_enable
 
-packages:
-  platform: !include packages/platform.yaml
-  input: !include packages/input.yaml
-  connectivity: !include packages/connectivity.yaml
-  state: !include packages/state.yaml
-  audio: !include packages/audio.yaml
-  automation: !include packages/automation.yaml
-  assist: !include packages/assist.yaml
-  ressources: !include packages/ressources.yaml
-  entities: !include packages/entities.yaml
-  
+# Touchi uses GPIO7 directly for the NS4150B PA enable. This local switch is
+# independent of the audio-board package's expander-backed PA control.
+switch:
+  - platform: gpio
+    id: touchi_amp_enable
+    name: "Amp Enable"
+    pin: GPIO7
+    restore_mode: ALWAYS_ON
+    entity_category: config
+
+# Touchi-only user input. BOOT/MINUS on GPIO0 is supplied as the upstream
+# primary button; PLUS remains a local button for later UI/call bindings.
+binary_sensor:
+  - platform: gpio
+    id: plus_btn
+    name: "Plus"
+    pin:
+      number: GPIO4
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+
+motion:
+  - platform: qmi8658
+    id: motion_qmi8658_1
+    i2c_id: codec_i2c
+    address: 0x6B
+    accelerometer_range: 4G
+    accelerometer_odr: 62_5HZ
+    gyroscope_range: 2048DPS
+    gyroscope_odr: 62_5HZ
+
+sensor:
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_x
+    name: "Touchi Beschleunigung X"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_y
+    name: "Touchi Beschleunigung Y"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_z
+    name: "Touchi Beschleunigung Z"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_x
+    name: "Touchi Gyroskop X"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_y
+    name: "Touchi Gyroskop Y"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_z
+    name: "Touchi Gyroskop Z"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: roll
+    name: "Touchi Rollwinkel"
+
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: pitch
+    name: "Touchi Nickwinkel"
+
+spi:
+  - id: spi_1
+    clk_pin: GPIO38
+    mosi_pin: GPIO39
+
+touchscreen:
+  - platform: cst816
+    id: touchscreen_cst816_1
+    display: display_st7789v_1
+    interrupt_pin: GPIO48
+    reset_pin: GPIO47
+    transform:
+      swap_xy: false
+      mirror_x: false
+      mirror_y: false
+    on_touch:
+      - lambda: |-
+          id(touch_start_x) = touch.x;
+          id(touch_start_y) = touch.y;
+          id(touch_current_x) = touch.x;
+          id(touch_current_y) = touch.y;
+          id(touch_active) = true;
+    on_update:
+      - lambda: |-
+          for (const auto &touch : touches) {
+            if (touch.state <= 2) {
+              id(touch_current_x) = touch.x;
+              id(touch_current_y) = touch.y;
+            }
+          }
+    on_release:
+      - lambda: |-
+          if (!id(touch_active)) return;
+          id(touch_active) = false;
+          const int dx = id(touch_current_x) - id(touch_start_x);
+          const int dy = id(touch_current_y) - id(touch_start_y);
+          if (abs(dx) >= 50 && abs(dx) > abs(dy)) {
+            id(current_page) =
+              (id(current_page) + (dx < 0 ? 1 : id(page_count) - 1)) % id(page_count);
+            id(display_st7789v_1).update();
+          }
+
 display:
   - platform: st7789v
     id: display_st7789v_1
@@ -36,5 +192,4 @@ display:
     backlight_pin: GPIO46
     psram_dma: true
     update_interval: 1s
-
-    lambda: !include display/main_display.h
+    lambda: !include display/main_display-touchi-voip.h

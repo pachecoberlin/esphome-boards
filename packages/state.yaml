@@ -7,7 +7,7 @@ globals:
   - id: page_count
     type: int
     restore_value: false
-    initial_value: "4"
+    initial_value: "3"
 
   - id: current_page
     type: int
