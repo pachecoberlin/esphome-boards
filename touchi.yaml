@@ -1,7 +1,45 @@
-esphome:
+substitutions:
   name: touchi-waveshare-sattelite
-  friendly_name: touchi
-  
+  friendly_name: Touchi
+  ext_components_source: "github://n-IA-hane/esphome-intercom@v2026.11.0"
+  audio_stack_components_source: "github://n-IA-hane/esphome-audio-stack@v2026.11.0"
+  voip_stack_components_source: "github://n-IA-hane/esphome-voip-stack@v2026.11.0"
+  runtime_controller_components_source: "github://n-IA-hane/esphome-runtime-controller@v2026.11.0"
+  assets_base: "https://github.com/n-IA-hane/esphome-intercom/raw/v2026.11.0/"
+
+  firmware_features: [voice, wake_word, voip, music, sendspin, timers, diagnostics]
+  runtime_controller_led_preset: none
+  voip_transport: udp
+  mic_id: mic_main
+  afe_aec_restore_mode: RESTORE_DEFAULT_ON
+
+  codec_i2c_sda_pin: GPIO42
+  codec_i2c_scl_pin: GPIO41
+  i2s_mclk_pin: GPIO8
+  i2s_bclk_pin: GPIO9
+  i2s_lrclk_pin: GPIO10
+  i2s_din_pin: GPIO11
+  i2s_dout_pin: GPIO12
+  boot_button_pin: GPIO0
+  primary_button_pin: GPIO0
+
+packages:
+  device: github://n-IA-hane/esphome-intercom/packages/devices/waveshare-s3-full-afe.yaml@v2026.11.0
+  connectivity: !include packages/connectivity.yaml
+  state: !include packages/state.yaml
+  input: !include packages/input.yaml
+  platform: !include packages/platform.yaml
+  resources: !include packages/ressources.yaml
+  entities: !include packages/entities.yaml
+  automation: !include packages/automation.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.10.0
+  project:
+    name: pachecoberlin.touchi-voip
+    version: "2026.11.0"
   includes:
     - display/common.h
     - display/page_dashboard.h
@@ -9,18 +47,11 @@ esphome:
     - display/page_walkietalkie.h
     - display/page_micwave.h
     - display/mic_wave_buffer.h
+  on_boot:
+    - priority: 800
+      then:
+        - switch.turn_on: touchi_amp_enable
 
-packages:
-  platform: !include packages/platform.yaml
-  input: !include packages/input.yaml
-  connectivity: !include packages/connectivity.yaml
-  state: !include packages/state.yaml
-  audio: !include packages/audio.yaml
-  automation: !include packages/automation.yaml
-  assist: !include packages/assist.yaml
-  ressources: !include packages/ressources.yaml
-  entities: !include packages/entities.yaml
-  
 display:
   - platform: st7789v
     id: display_st7789v_1
@@ -35,6 +66,5 @@ display:
     reset_pin: GPIO40
     backlight_pin: GPIO46
     psram_dma: true
-    update_interval: 1s
-
+    update_interval: 5s
     lambda: !include display/main_display.h

@@ -11,12 +11,12 @@ script:
             lambda: return id(speaker_muted);
           then:
             - media_player.volume_set:
-                id: touchi_media_player
+                id: speaker_media_player
                 volume: 0.0
             - logger.log: "Lautsprecher stumm"
           else:
             - media_player.volume_set:
-                id: touchi_media_player
+                id: speaker_media_player
                 volume: !lambda return id(speaker_volume);
             - logger.log: "Lautsprecher aktiv"
 

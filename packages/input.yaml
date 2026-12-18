@@ -1,11 +1,50 @@
+# Touchi-specific hardware which is not supplied by the Waveshare audio profile.
+
 motion:
   - platform: qmi8658
     id: motion_qmi8658_1
+    address: 0x6B
+    accelerometer_range: 4G
+    accelerometer_odr: 62_5HZ
+    gyroscope_range: 2048DPS
+    gyroscope_odr: 62_5HZ
 
 sensor:
-  - platform: qmi8658
-    name: "QMI8658 Accelerometer Gyroscope"
-    id: sensor_qmi8658_1 
+#  - platform: qmi8658
+#    name: "QMI8658 Accelerometer Gyroscope"
+#    id: sensor_qmi8658_1 
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_x
+    name: "Touchi Beschleunigung X"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_y
+    name: "Touchi Beschleunigung Y"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: acceleration_z
+    name: "Touchi Beschleunigung Z"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_x
+    name: "Touchi Gyroskop X"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_y
+    name: "Touchi Gyroskop Y"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: gyroscope_z
+    name: "Touchi Gyroskop Z"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: roll
+    name: "Touchi Rollwinkel"
+  - platform: motion
+    motion_id: motion_qmi8658_1
+    type: pitch
+    name: "Touchi Nickwinkel"
 
 binary_sensor:
   - platform: gpio
@@ -31,22 +70,9 @@ binary_sensor:
       - logger.log: "PLUS losgelassen: Push-to-Talk endet"
       - script.execute: stop_push_to_talk
 
-  - platform: gpio
-    id: minus_btn
-    name: "minus"
-
-    pin:
-      number: GPIO0
-      inverted: true
-      mode:
-        input: true
-        pullup: true
-
-    filters:
-      - delayed_on: 30ms
-
-    on_press:
-      - script.execute: toggle_speaker_mute
+#- id: !extend boot_button
+#    on_press:
+#      - script.execute: toggle_speaker_mute
 
 touchscreen:
   - platform: cst816

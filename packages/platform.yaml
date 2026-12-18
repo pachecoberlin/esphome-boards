@@ -1,23 +1,16 @@
-esp32:
-  variant: esp32s3
-  framework:
-    type: esp-idf
-  flash_size: 16MB
-
-psram:
-  mode: octal
-  speed: 80MHz
-
-i2c:
-  - id: i2c_1
-    scl: GPIO41
-    sda: GPIO42
-    scan: true
-
 spi:
   - id: spi_1
     clk_pin: GPIO38
     mosi_pin: GPIO39
+
+# Touchi uses GPIO7 directly for the NS4150B PA enable.
+switch:
+  - platform: gpio
+    id: touchi_amp_enable
+    name: "Amp Enable"
+    pin: GPIO7
+    restore_mode: ALWAYS_ON
+    entity_category: config
 
 logger:
   level: DEBUG
